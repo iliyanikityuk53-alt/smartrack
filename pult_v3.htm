@@ -1,0 +1,376 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#F4F0E8">
+<title>SmartRack · пульт</title>
+<style>
+:root{--bg:#F4F0E8;--card:#fff;--ink:#0E0E10;--mute:#6E6B64;--line:#E4DED2;--gold:#C8A464;--gold2:#8F6A31;--cell:#ECE7DC;--ok:#22C55E;--bad:#E0453A;
+--take:#22C55E;--put:#2F6BFF;--order:#EF4444;--check:#F5B400;--other:#9B5CF6;--view:#FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.38 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:max(12px,env(safe-area-inset-top)) 14px 90px}
+.wrap{max-width:1280px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mk{width:46px;fill:var(--gold2)}
+h1{font:700 19px Montserrat,-apple-system,sans-serif;margin:0}
+.sub{font-size:12.5px;color:var(--mute)}
+.st{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mute);white-space:nowrap;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;background:#bbb}.dot.on{background:var(--ok);box-shadow:0 0 0 3px #22c55e33}.dot.off{background:var(--bad)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.lbl{font-size:12px;font-weight:700;color:var(--mute);margin:0 0 8px;letter-spacing:.2px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr)}}
+/* скан */
+.scan{display:flex;gap:8px;align-items:center}
+.scan .ic{flex:0 0 48px;height:48px;border-radius:14px;background:var(--ink);display:grid;place-items:center;color:#fff;font-size:22px}
+.scan input{flex:1;min-width:0;height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font:600 19px Montserrat,sans-serif;background:#fff;text-transform:uppercase;letter-spacing:.5px}
+.scan input::placeholder{text-transform:none;letter-spacing:0;font:500 15px Inter,sans-serif}
+.scan input:focus{outline:none;border-color:var(--gold)}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mode{border:0;border-radius:12px;padding:9px 12px;background:var(--cell);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.mode i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0002}
+.mode.sel{background:var(--ink);color:#fff}
+.hint{font-size:12.5px;color:var(--mute);margin-top:8px}
+/* задача */
+#task{display:none;border:2px solid var(--ink)}
+#task.show{display:block}
+.tk-h{display:flex;align-items:center;gap:10px}
+.tk-b{width:44px;height:44px;border-radius:12px;flex:0 0 44px;box-shadow:inset 0 0 0 1px #0002}
+.tk-t{font:700 18px Montserrat,sans-serif}
+.tk-s{font-size:13px;color:var(--mute)}
+.tk-cells{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.addr{font:700 22px Montserrat,sans-serif;padding:6px 12px;border-radius:12px;background:var(--cell);letter-spacing:.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{flex:1 1 calc(50% - 8px);min-height:48px;border:0;border-radius:14px;background:var(--cell);font-weight:600;font-size:15px;padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--ink);color:#fff}.btn.gold{background:var(--gold);color:#fff}.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:#fde3e0;color:#a3271d}
+.btn.sm{flex:0 0 auto;min-height:38px;font-size:13.5px;border-radius:11px}
+.btn:active{opacity:.75}.btn:disabled{opacity:.4}
+.bar{height:4px;border-radius:2px;background:var(--cell);margin-top:10px;overflow:hidden}.bar b{display:block;height:100%;background:var(--gold);width:0}
+/* шафа */
+.rack{display:grid;grid-template-columns:20px repeat(3,1fr);gap:4px 10px;align-items:center}
+.mh{font-size:11px;color:var(--mute);text-align:center;font-weight:700}
+.rl{font-size:12px;font-weight:800;color:var(--mute);text-align:center}
+.mod{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+.cell{aspect-ratio:1/1.2;border:0;padding:0;border-radius:4px;background:var(--cell);position:relative;cursor:pointer;transition:transform .08s,background .15s}
+.cell.occ::after{content:"";position:absolute;left:50%;top:50%;width:36%;height:36%;transform:translate(-50%,-50%);border-radius:50%;background:#8b8679}
+.cell.lit{box-shadow:0 0 0 2px var(--ink),0 0 10px var(--c)}
+.cell.lit.occ::after{background:#fff}
+.cell.na{opacity:.25}
+.cell.sel{outline:2px solid var(--gold2);outline-offset:1px}
+.cell:active{transform:scale(.85)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;background:var(--cell);position:relative}
+/* вкладки */
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow:auto}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:11px;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tab.sel{background:var(--ink);color:#fff}
+.pane{display:none}.pane.sel{display:block}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw.sel{box-shadow:0 0 0 3px var(--ink)}
+input[type=range]{flex:1;accent-color:var(--gold2);height:32px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:13px;color:var(--mute);font-weight:600}
+.f input,.f select,.f textarea{height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:15px;color:var(--ink);font-weight:500;background:#fff}
+.f textarea{height:70px;padding:10px 12px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{max-height:420px;overflow:auto;margin-top:8px}
+.li{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.li b{font:700 14px Montserrat,sans-serif;min-width:70px}
+.li .m{color:var(--mute);font-size:12.5px;margin-left:auto;text-align:right}
+.log .li{cursor:default}
+.sw2{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat div{background:var(--cell);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:700 22px Montserrat,sans-serif}
+.stat span{font-size:12px;color:var(--mute)}
+.msg{font-size:13.5px;min-height:18px;margin-top:8px}.warn{color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s;z-index:20;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:15;padding:14px}
+#dlg.show{display:flex}
+#dlg .card{width:100%;max-width:460px;margin:0;max-height:90vh;overflow:auto}
+footer{text-align:center;font-size:11.5px;color:var(--mute);margin-top:18px}
+.nb{display:inline-block;font-size:11px;font-weight:700;background:var(--gold);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+</style></head><body><div class="wrap">
+<header>
+<svg class="mk" viewBox="0 0 440 303" aria-label="Simplex Lab"><path fill-rule="evenodd" transform="matrix(0.22 0 0 0.22 17.36 -113.79)" d="M688.99,501.70L463.50,830.76L636.36,1216.80L1150.34,1216.80L1323.20,830.76L1097.71,501.70ZM1130.15,601.01L1219.65,717.91L1292.02,807.01L1224.89,713.90L1129.54,589.34L1095.20,509.72L1315.67,831.44L1146.95,1208.21L897.61,1003.99ZM1138.96,1210.20L647.74,1210.20L893.35,1009.10ZM662.09,593.77L662.90,592.71L699.35,508.30L1087.35,508.30L1123.80,592.71L1124.61,593.77ZM663.80,600.36L1122.90,600.36L893.35,998.16ZM639.75,1208.21L471.03,831.44L691.50,509.72L657.16,589.34L561.81,713.90L494.68,807.01L567.05,717.91L656.55,601.01L889.09,1003.99Z"/></svg>
+<div><h1>SmartRack · пульт</h1><div class="sub" id="sub">Simplex Lab · 480 комірок</div></div>
+<div class="st" id="stBtn"><span class="dot" id="dot"></span><span id="stt">з'єднання…</span></div>
+</header>
+
+<div class="card">
+ <div class="scan"><div class="ic">⌁</div><input id="scan" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Скануйте QR або введіть: диск, замовлення, C-2-05, 117"></div>
+ <div class="modes" id="modes"></div>
+ <div class="hint" id="modeHint"></div>
+</div>
+
+<div class="card" id="task"></div>
+
+<div class="grid">
+ <div class="card">
+  <div class="lbl">Шафа · натисніть комірку</div>
+  <div class="rack" id="rack"></div>
+  <div class="legend"><span><i></i>вільна</span><span><i class="lg-occ" style="background:#ECE7DC;box-shadow:inset 0 0 0 3px #ECE7DC;background-image:radial-gradient(circle,#8b8679 30%,transparent 33%)"></i>зайнята</span><span><i style="box-shadow:0 0 0 2px #0E0E10"></i>світиться</span></div>
+ </div>
+ <div class="card">
+  <div class="tabs" id="tabs">
+   <button class="tab sel" data-p="light">Світло</button><button class="tab" data-p="stock">Склад</button><button class="tab" data-p="log">Журнал</button><button class="tab" data-p="set">Налаштування</button>
+  </div>
+  <div class="pane sel" id="p-light">
+   <div class="lbl">Колір для ручного підсвічування</div><div class="row" id="sws"></div>
+   <div class="lbl" style="margin-top:14px">Яскравість <span id="briv"></span></div>
+   <div class="row"><span>☀︎</span><input type="range" id="bri" min="1" max="255" value="128"><span style="font-size:20px">☀︎</span></div>
+   <div class="row" style="margin-top:12px">
+    <button class="btn" id="off">Погасити все</button><button class="btn" id="all">Усі світять</button>
+    <button class="btn" id="night">Нічник</button><button class="btn" id="occBtn">Показати зайняті</button>
+    <button class="btn" id="freeBtn">Показати вільні</button><button class="btn" id="test">Тест по черзі</button>
+    <button class="btn" id="testRows">Тест: 1 і 16 у рядах</button><button class="btn" id="fx">Ефекти WLED</button>
+   </div>
+  </div>
+  <div class="pane" id="p-stock">
+   <div class="stat"><div><b id="sOcc">0</b><span>зайнято</span></div><div><b id="sFree">480</b><span>вільно</span></div><div><b id="sOrd">0</b><span>замовлень</span></div></div>
+   <input id="q" placeholder="Пошук: диск, замовлення, матеріал, адреса" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px">
+   <div class="list" id="stock"></div>
+   <div class="row" style="margin-top:10px"><button class="btn sm" id="exp">Зберегти копію (файл)</button><button class="btn sm" id="csv">Таблиця CSV</button><label class="btn sm" style="display:flex;align-items:center;justify-content:center">Відновити з копії<input type="file" id="imp" accept=".json" hidden></label></div>
+  </div>
+  <div class="pane" id="p-log"><div class="list log" id="log"></div></div>
+  <div class="pane" id="p-set">
+   <div class="f">IP-адреса плати<input id="ip" inputmode="decimal" placeholder="192.168.0.11"></div>
+   <div class="f2"><div class="f">Гасити через, сек<input id="sAuto" type="number" min="0" max="3600"></div><div class="f">Яскравість роботи, %<input id="sBri" type="number" min="1" max="100"></div></div>
+   <div class="f2"><div class="f">Префікс замовлення<input id="sOrdP" placeholder="напр. Z або ZAM-"></div><div class="f">Префікс диска<input id="sDiskP" placeholder="напр. D"></div></div>
+   <div class="f">Як читати код замовлення в QR (необов'язково)<input id="sRx" placeholder="напр. ZAM-(\d+)  — пусто: увесь код"></div>
+   <div class="f">Куди ставити новий диск<select id="sPlace"><option value="first">Перша вільна комірка (згори зліва)</option><option value="bottom">Перша вільна знизу</option><option value="near">Поруч з іншими дисками замовлення</option></select></div>
+   <div class="hint">Налаштування і склад зберігаються на платі SmartRack (файл sr_data.json), тож однакові на планшеті й комп'ютері. Копія — також у браузері.</div>
+   <div class="row" style="margin-top:12px"><button class="btn pri" id="saveSet">Зберегти налаштування</button></div>
+   <div class="sub" id="info" style="margin-top:12px">—</div>
+  </div>
+ </div>
+</div>
+<footer>SIMPLEX LAB Sp. z o.o. · SmartRack · пульт v3 · 13.12.2026 · файл pult_v3.htm</footer>
+</div>
+<div id="dlg"><div class="card" id="dlgC"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== Розкладка шафи (довідник, розділ 6.3) ===== */
+const ROWS='ABCDEFGHIJ',MODS=3,PERMOD=16,PERROW=48,CELLS=480,PER=2,ROWLED=96;
+const DEFAULT_IP='192.168.0.11', DATA_FILE='sr_data.json';
+const ledOf=c=>{const k=Math.floor(c/PERROW),p=c%PERROW;return ROWLED*k+PER*(k%2===0?p:(PERROW-1-p))};
+const addr=c=>{const k=Math.floor(c/PERROW),p=c%PERROW;return ROWS[k]+'-'+(Math.floor(p/PERMOD)+1)+'-'+String(p%PERMOD+1).padStart(2,'0')};
+/* ===== Дії й кольори ===== */
+const ACT={
+ take:{n:'Взяти',c:'22C55E',h:'Скан диска або замовлення → світиться, звідки взяти'},
+ put:{n:'Поставити',c:'2F6BFF',h:'Скан диска → світиться, куди поставити'},
+ order:{n:'Замовити',c:'EF4444',h:'Позначити комірку: диск закінчується або його немає'},
+ check:{n:'Перевірити',c:'F5B400',h:'Підсвітити для перевірки'},
+ view:{n:'Огляд',c:'FFFFFF',h:'Просто показати, де лежить'}};
+const PALETTE=[['Білий','FFFFFF'],['Золото','C8A464'],['Зелений','22C55E'],['Синій','2F6BFF'],['Червоний','EF4444'],['Жовтий','F5B400'],['Фіолетовий','9B5CF6']];
+/* ===== Стан ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let D={v:3,cells:{},log:[],cfg:{auto:60,bri:70,ordP:'',diskP:'',rx:'',place:'first'}};
+let mode='take', manualCol='FFFFFF', LEDS=960, lit={}, timers={}, cellsEl=[], selCell=-1, task=null, testing=false;
+let ip=localStorage.getItem('sr_ip')||DEFAULT_IP;
+const onBoard=location.protocol.startsWith('http')&&!/github\.io$/.test(location.hostname)&&location.hostname!=='localhost'||location.search.includes('board');
+let base=onBoard?'':'http://'+ip;
+const now=()=>Date.now();
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('uk',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+function online(ok,t){$('#dot').className='dot '+(ok?'on':'off');$('#stt').textContent=t||(ok?'плата на зв\'язку':'немає зв\'язку з платою')}
+/* ===== Зв'язок з WLED ===== */
+let busy=false,queued=null;
+async function send(o){if(busy){queued=o;return}busy=true;
+ try{const r=await fetch(base+'/json/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});online(r.ok)}catch(e){online(false)}
+ busy=false;if(queued){const q=queued;queued=null;send(q)}}
+const avail=i=>ledOf(i)+PER<=LEDS;
+function pushLeds(){const arr=[0,LEDS,'000000'];Object.keys(lit).map(Number).sort((a,b)=>a-b).forEach(i=>{if(avail(i)){const s=ledOf(i);arr.push(s,s+PER,lit[i])}});
+ send({on:true,bri:Math.round(D.cfg.bri*2.55),seg:{id:0,fx:0,frz:false,i:arr}})}
+/* ===== Дані: плата + запасна копія в браузері ===== */
+async function loadData(){
+ let src='';
+ try{const r=await fetch(base+'/'+DATA_FILE+'?t='+now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.cells){D=merge(j);src='плата'}}}catch(e){}
+ if(!src){try{const j=JSON.parse(localStorage.getItem('sr_data')||'null');if(j&&j.cells){D=merge(j);src='браузер'}}catch(e){}}
+ return src}
+function merge(j){return{v:3,cells:j.cells||{},log:j.log||[],cfg:Object.assign({auto:60,bri:70,ordP:'',diskP:'',rx:'',place:'first'},j.cfg||{})}}
+let saveT=null;
+function save(){localStorage.setItem('sr_data',JSON.stringify(D));clearTimeout(saveT);saveT=setTimeout(saveBoard,800)}
+async function saveBoard(){
+ try{const fd=new FormData();fd.append('data',new Blob([JSON.stringify(D)],{type:'application/json'}),DATA_FILE);
+  await fetch(base+'/upload',{method:'POST',body:fd,mode:onBoard?'same-origin':'no-cors'});}
+ catch(e){toast('Не вдалося зберегти на платі — копія лишилась у браузері')}}
+function log(a,i,x){D.log.unshift({t:now(),a,c:i,d:x||''});if(D.log.length>300)D.log.length=300}
+/* ===== Розпізнавання коду ===== */
+const CYR='йцукенгшщзхїфівапролджєячсмитьбю',LAT='qwertyuiop[]asdfghjkl;\'zxcvbnm,.';
+const CYR2={'А':'A','В':'B','С':'C','Е':'E','Н':'H','І':'I','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X'};
+function normCode(t){t=(t||'').trim();
+ // сканер на укр. розкладці друкує «кирилицю» замість латиниці — повертаємо назад
+ if(/[а-яієїґ]/i.test(t)&&!/[a-z]/i.test(t)){t=[...t].map(ch=>{const l=ch.toLowerCase(),k=CYR.indexOf(l);return k>=0?LAT[k]:ch}).join('')}
+ return t.toUpperCase().replace(/[АВСЕНІКМОРТХ]/g,ch=>CYR2[ch]||ch)}
+function parseCell(t){if(/^\d{1,3}$/.test(t)){const n=+t;return n>=1&&n<=CELLS?n-1:-1}
+ const m=t.match(/^([A-J])[\s\-\.\/]*([1-3])[\s\-\.\/]*(\d{1,2})$/);if(!m)return -1;
+ const k=ROWS.indexOf(m[1]),c=+m[3];if(c<1||c>PERMOD)return -1;return k*PERROW+(+m[2]-1)*PERMOD+(c-1)}
+function orderOf(code){const c=D.cfg;
+ if(c.rx){try{const m=code.match(new RegExp(c.rx,'i'));if(m)return(m[1]||m[0]).toUpperCase()}catch(e){}}
+ if(c.ordP&&code.startsWith(c.ordP.toUpperCase()))return code;return ''}
+const cellsOfDisk=code=>Object.keys(D.cells).map(Number).filter(i=>D.cells[i].code===code);
+const cellsOfOrder=o=>Object.keys(D.cells).map(Number).filter(i=>D.cells[i].order&&D.cells[i].order===o);
+function freeCell(order){const occ=i=>!!D.cells[i]||!avail(i);
+ if(D.cfg.place==='near'&&order){const own=cellsOfOrder(order);for(const o of own)for(const d of[1,-1,2,-2,3,-3]){const j=o+d;if(j>=0&&j<CELLS&&Math.floor(j/PERROW)===Math.floor(o/PERROW)&&!occ(j))return j}}
+ if(D.cfg.place==='bottom'){for(let k=ROWS.length-1;k>=0;k--)for(let p=0;p<PERROW;p++){const i=k*PERROW+p;if(!occ(i))return i}return -1}
+ for(let i=0;i<CELLS;i++)if(!occ(i))return i;return -1}
+/* ===== Обробка скану ===== */
+function handle(raw){
+ const code=normCode(raw);if(!code)return;$('#scan').value='';
+ const cell=parseCell(code);
+ if(cell>=0){openCell(cell,true);return}
+ const ord=orderOf(code);
+ const byOrder=cellsOfOrder(ord||code), byDisk=cellsOfDisk(code);
+ if(mode==='put'){ // поставити
+  if(byDisk.length){showTask({kind:'here',code,cells:byDisk,color:ACT.view.c,title:'Цей диск уже на місці',sub:'Диск '+code+' записаний у комірці. Якщо його переставили — звільніть стару.'});return}
+  newDiskFlow(code,ord);return}
+ if(byDisk.length){showTask({kind:mode,code,cells:byDisk,color:ACT[mode].c,title:ACT[mode].n+': диск '+code,sub:D.cells[byDisk[0]].order?'Замовлення '+D.cells[byDisk[0]].order:''});return}
+ if(byOrder.length){showTask({kind:mode,code:ord||code,cells:byOrder,color:ACT[mode].c,title:ACT[mode].n+': замовлення '+(ord||code),sub:byOrder.length+' '+plural(byOrder.length,'диск','диски','дисків')});return}
+ // невідомий код
+ showTask({kind:'unknown',code,cells:[],color:'',title:'Код '+code+' не знайдено',sub:'Такого диска чи замовлення ще немає на складі.',ord});
+}
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:(m>=2&&m<=4&&(h<10||h>=20)?b:c)}
+function newDiskFlow(code,ord){const i=freeCell(ord);
+ if(i<0){showTask({kind:'unknown',code,cells:[],title:'Немає вільних комірок',sub:'Звільніть комірку або виберіть її вручну на схемі.'});return}
+ showTask({kind:'put',code,ord,cells:[i],color:ACT.put.c,title:'Поставте диск '+code,sub:'Вільна комірка підсвічена синім. Можна натиснути іншу комірку на схемі.'})}
+/* ===== Панель задачі ===== */
+function showTask(t){clearLit(false);task=t;
+ t.cells.forEach(i=>light(i,t.color,true));pushLeds();paint();
+ const T=$('#task');T.classList.add('show');
+ const auto=D.cfg.auto>0&&t.cells.length&&t.kind!=='put'&&t.kind!=='unknown';
+ let btns='';
+ if(t.kind==='put')btns=`<button class="btn ok" id="tDone">Поставив ✓</button><button class="btn" id="tCancel">Скасувати</button>`;
+ else if(t.kind==='take')btns=`<button class="btn ok" id="tDone">Взяв ✓ — звільнити ${t.cells.length>1?'комірки':'комірку'}</button><button class="btn" id="tKeep">Взяв і поверну</button><button class="btn" id="tCancel">Погасити</button>`;
+ else if(t.kind==='order')btns=`<button class="btn bad" id="tDone">Позначити «замовити»</button><button class="btn" id="tCancel">Погасити</button>`;
+ else if(t.kind==='unknown')btns=`<button class="btn pri" id="tNew">Додати як новий диск</button><button class="btn" id="tCancel">Закрити</button>`;
+ else btns=`<button class="btn" id="tCancel">Погасити</button>`;
+ T.innerHTML=`<div class="tk-h"><div class="tk-b" style="background:#${t.color||'ECE7DC'}"></div><div><div class="tk-t">${esc(t.title)}</div><div class="tk-s">${esc(t.sub||'')}</div></div></div>
+  <div class="tk-cells">${t.cells.map(i=>`<span class="addr">${addr(i)}</span>`).join('')}</div>
+  ${t.kind==='put'?`<div class="f2"><div class="f">Замовлення<input id="tOrd" value="${esc(t.ord||'')}" placeholder="необов'язково"></div><div class="f">Матеріал / примітка<input id="tNote" placeholder="напр. цирконій 18 мм"></div></div>`:''}
+  <div class="row">${btns}</div>${auto?'<div class="bar"><b id="tBar"></b></div>':''}`;
+ const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ on('tCancel',()=>endTask());
+ on('tKeep',()=>{t.cells.forEach(i=>{D.cells[i].out=now()});log('Взяли на час',t.cells[0],t.code);save();endTask();toast('Відмічено: диск взяли і повернуть')});
+ on('tNew',()=>{mode='put';renderModes();newDiskFlow(t.code,t.ord)});
+ on('tDone',()=>{
+  if(t.kind==='put'){const i=t.cells[0];D.cells[i]={code:t.code,order:($('#tOrd').value||'').trim().toUpperCase(),note:($('#tNote').value||'').trim(),t:now()};log('Поставили',i,t.code);toast('Записано: '+t.code+' → '+addr(i))}
+  else if(t.kind==='take'){t.cells.forEach(i=>{log('Взяли',i,D.cells[i]?.code);delete D.cells[i]});toast('Комірки звільнено')}
+  else if(t.kind==='order'){t.cells.forEach(i=>{if(D.cells[i])D.cells[i].flag='order';log('Замовити',i,D.cells[i]?.code)});toast('Позначено червоним')}
+  save();endTask()});
+ if(auto){const b=$('#tBar'),t0=now(),dur=D.cfg.auto*1000;clearInterval(showTask.iv);
+  showTask.iv=setInterval(()=>{const k=(now()-t0)/dur;if(b)b.style.width=Math.min(100,k*100)+'%';if(k>=1){clearInterval(showTask.iv);if(task===t)endTask()}},200)}
+ T.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function endTask(){clearInterval(showTask.iv);task=null;$('#task').classList.remove('show');clearLit(true);renderAll();focusScan()}
+/* ===== Світіння ===== */
+function light(i,c,quiet){if(!avail(i))return;lit[i]=c;if(!quiet){pushLeds();paint()}}
+function clearLit(push){lit={};if(push){pushLeds();paint()}}
+/* ===== Схема шафи ===== */
+function buildRack(){const R=$('#rack');R.innerHTML='<div></div>';cellsEl=[];
+ for(let m=1;m<=MODS;m++)R.insertAdjacentHTML('beforeend',`<div class="mh">Модуль ${m}</div>`);
+ for(let k=0;k<ROWS.length;k++){R.insertAdjacentHTML('beforeend',`<div class="rl">${ROWS[k]}</div>`);
+  for(let m=0;m<MODS;m++){const g=document.createElement('div');g.className='mod';
+   for(let c=0;c<PERMOD;c++){const i=k*PERROW+m*PERMOD+c,b=document.createElement('button');b.className='cell';b.onclick=()=>cellTap(i);g.appendChild(b);cellsEl[i]=b}
+   R.appendChild(g)}}}
+function paint(){cellsEl.forEach((b,i)=>{const c=lit[i],d=D.cells[i];
+ b.classList.toggle('occ',!!d);b.classList.toggle('lit',!!c);b.classList.toggle('na',!avail(i));b.classList.toggle('sel',i===selCell);
+ b.style.background=c?'#'+c:(d&&d.flag==='order'?'#F7C9C4':'');b.style.setProperty('--c','#'+(c||'000'));
+ b.title=addr(i)+' · №'+(i+1)+(d?' · '+d.code+(d.order?' · '+d.order:''):' · вільна')})}
+function cellTap(i){ // у режимі «поставити» з відкритою задачею — вибрати іншу комірку
+ if(task&&task.kind==='put'){if(D.cells[i]){toast(addr(i)+' зайнята');return}task.cells=[i];clearLit(false);light(i,ACT.put.c);$('#task .tk-cells').innerHTML=`<span class="addr">${addr(i)}</span>`;return}
+ openCell(i,false)}
+function openCell(i,fromScan){selCell=i;const d=D.cells[i];clearLit(false);light(i,d?ACT.view.c:manualCol);paint();
+ dlg(`<div class="tk-h"><div class="addr">${addr(i)}</div><div class="tk-s">№${i+1} · діоди ${ledOf(i)}–${ledOf(i)+1}</div></div>
+ ${d?`<div style="margin:12px 0"><div class="tk-t">${esc(d.code)}</div><div class="tk-s">${d.order?'Замовлення '+esc(d.order)+' · ':''}${esc(d.note||'')} · з ${fmtT(d.t)}${d.out?' · <b>взяли '+fmtT(d.out)+'</b>':''}${d.flag==='order'?' · <b style="color:#a3271d">замовити</b>':''}</div></div>`:'<div class="tk-s" style="margin:12px 0">Комірка вільна.</div>'}
+ <div class="f2"><div class="f">Код диска<input id="cCode" value="${esc(d?.code||'')}"></div><div class="f">Замовлення<input id="cOrd" value="${esc(d?.order||'')}"></div></div>
+ <div class="f">Матеріал / примітка<input id="cNote" value="${esc(d?.note||'')}"></div>
+ <div class="row"><button class="btn pri" id="cSave">${d?'Зберегти':'Записати диск сюди'}</button>${d?'<button class="btn bad" id="cFree">Звільнити</button>':''}
+ ${d&&d.flag?'<button class="btn" id="cUnflag">Зняти «замовити»</button>':''}${d&&d.out?'<button class="btn" id="cBack">Повернули</button>':''}<button class="btn" id="cClose">Закрити</button></div>`);
+ $('#cClose').onclick=()=>{closeDlg();clearLit(true);selCell=-1;paint()};
+ $('#cSave').onclick=()=>{const code=normCode($('#cCode').value);if(!code){toast('Вкажіть код диска');return}
+  D.cells[i]=Object.assign(d||{t:now()},{code,order:normCode($('#cOrd').value),note:$('#cNote').value.trim()});log(d?'Змінили':'Записали',i,code);save();closeDlg();clearLit(true);selCell=-1;renderAll()};
+ const f=$('#cFree');if(f)f.onclick=()=>{log('Звільнили',i,d.code);delete D.cells[i];save();closeDlg();clearLit(true);selCell=-1;renderAll()};
+ const u=$('#cUnflag');if(u)u.onclick=()=>{delete d.flag;save();closeDlg();renderAll()};
+ const b=$('#cBack');if(b)b.onclick=()=>{delete d.out;log('Повернули',i,d.code);save();closeDlg();renderAll()}}
+function dlg(h){$('#dlgC').innerHTML=h;$('#dlg').classList.add('show')}
+function closeDlg(){$('#dlg').classList.remove('show');focusScan()}
+$('#dlg').onclick=e=>{if(e.target.id==='dlg'){closeDlg();clearLit(true);selCell=-1;paint()}};
+/* ===== Режими ===== */
+function renderModes(){$('#modes').innerHTML=Object.entries(ACT).map(([k,a])=>`<button class="mode${k===mode?' sel':''}" data-m="${k}"><i style="background:#${a.c}"></i>${a.n}</button>`).join('');
+ $('#modeHint').textContent=ACT[mode].h;
+ $$('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;renderModes();focusScan()})}
+/* ===== Склад, журнал ===== */
+function renderStock(){const q=normCode($('#q').value);const ids=Object.keys(D.cells).map(Number).sort((a,b)=>a-b);
+ const ords=new Set(ids.map(i=>D.cells[i].order).filter(Boolean));
+ $('#sOcc').textContent=ids.length;$('#sFree').textContent=CELLS-ids.length;$('#sOrd').textContent=ords.size;
+ const f=ids.filter(i=>{if(!q)return true;const d=D.cells[i];return(addr(i)+' '+d.code+' '+(d.order||'')+' '+(d.note||'')).toUpperCase().includes(q)});
+ $('#stock').innerHTML=f.length?f.map(i=>{const d=D.cells[i];return`<div class="li" data-i="${i}"><b>${addr(i)}</b><span>${esc(d.code)}${d.flag?'<span class="nb" style="background:#E0453A">замовити</span>':''}${d.out?'<span class="nb">взяли</span>':''}</span><span class="m">${esc(d.order||'')}<br>${esc(d.note||'')}</span></div>`}).join(''):'<div class="hint">'+(q?'Нічого не знайдено':'Склад порожній. Скануйте диск у режимі «Поставити».')+'</div>';
+ $$('#stock .li').forEach(e=>e.onclick=()=>openCell(+e.dataset.i))}
+function renderLog(){$('#log').innerHTML=D.log.length?D.log.slice(0,150).map(l=>`<div class="li"><b>${l.c!=null&&l.c>=0?addr(l.c):'—'}</b><span>${esc(l.a)} ${esc(l.d)}</span><span class="m">${fmtT(l.t)}</span></div>`).join(''):'<div class="hint">Поки порожньо.</div>'}
+function renderAll(){paint();renderStock();renderLog()}
+/* ===== Вкладки ===== */
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('sel',x===b));$$('.pane').forEach(p=>p.classList.toggle('sel',p.id==='p-'+b.dataset.p))});
+$('#q').oninput=renderStock;
+/* ===== Світло вручну ===== */
+PALETTE.forEach(([n,c],k)=>{const s=document.createElement('div');s.className='sw'+(k?'':' sel');s.title=n;s.style.background='#'+c;
+ s.onclick=()=>{manualCol=c;$$('.sw').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');Object.keys(lit).forEach(i=>lit[i]=c);paint();if(Object.keys(lit).length)pushLeds()};$('#sws').appendChild(s)});
+function showBri(){$('#briv').textContent=Math.round($('#bri').value/2.55)+' %'}
+$('#bri').oninput=()=>{showBri();send({on:true,bri:+$('#bri').value})};
+$('#bri').onchange=()=>{D.cfg.bri=Math.round($('#bri').value/2.55);save()};
+const stopTest=()=>{testing=false;$('#test').textContent='Тест по черзі'};
+$('#off').onclick=()=>{stopTest();endTask();send({on:true,seg:{id:0,frz:false,fx:0,col:[[0,0,0]]}});toast('Усе погашено')};
+$('#all').onclick=()=>{stopTest();lit={};for(let i=0;i<CELLS;i++)if(avail(i))lit[i]=manualCol;paint();send({on:true,seg:{id:0,frz:false,fx:0,col:[manualCol]}})};
+$('#night').onclick=()=>{stopTest();lit={};paint();$('#bri').value=8;showBri();send({on:true,bri:8,seg:{id:0,frz:false,fx:0,col:['FFB060']}});toast('Нічник: тепле світло на мінімумі')};
+$('#occBtn').onclick=()=>{stopTest();lit={};Object.keys(D.cells).forEach(i=>light(+i,D.cells[i].flag?ACT.order.c:ACT.view.c,true));pushLeds();paint()};
+$('#freeBtn').onclick=()=>{stopTest();lit={};for(let i=0;i<CELLS;i++)if(!D.cells[i])light(i,ACT.put.c,true);pushLeds();paint()};
+$('#testRows').onclick=()=>{stopTest();lit={};for(let k=0;k<10;k++){light(k*PERROW,'22C55E',true);light(k*PERROW+PERROW-1,'22C55E',true)}pushLeds();paint();toast('Світять перша і остання комірка кожного ряду')};
+$('#fx').onclick=()=>{location.href=(base||'')+'/'};
+$('#test').onclick=async()=>{if(testing){stopTest();return}testing=true;$('#test').textContent='Зупинити тест';
+ for(let i=0;i<CELLS&&testing;i++){if(!avail(i))continue;lit={};lit[i]=manualCol;paint();pushLeds();await new Promise(r=>setTimeout(r,90))}
+ stopTest();lit={};paint();pushLeds()};
+/* ===== Копія ===== */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('#exp').onclick=()=>download('SmartRack_sklad_'+stamp()+'.json',JSON.stringify(D,null,1),'application/json');
+$('#csv').onclick=()=>{const rows=[['Адреса','Номер','Диск','Замовлення','Примітка','Поставили','Статус']];
+ Object.keys(D.cells).map(Number).sort((a,b)=>a-b).forEach(i=>{const d=D.cells[i];rows.push([addr(i),i+1,d.code,d.order||'',d.note||'',fmtT(d.t),d.flag?'замовити':(d.out?'взяли':'')])});
+ download('SmartRack_sklad_'+stamp()+'.csv','﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')};
+$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.cells)throw 0;
+ if(!confirmInline('Замінити склад копією з файлу? Поточні записи буде замінено.'))return;D=merge(j);save();renderAll();toast('Відновлено з копії')}catch(x){toast('Це не файл копії SmartRack')}};
+function confirmInline(t){return window.confirm(t)}
+/* ===== Налаштування ===== */
+function fillSet(){const c=D.cfg;$('#ip').value=ip;$('#sAuto').value=c.auto;$('#sBri').value=c.bri;$('#sOrdP').value=c.ordP;$('#sDiskP').value=c.diskP;$('#sRx').value=c.rx;$('#sPlace').value=c.place}
+$('#saveSet').onclick=()=>{const c=D.cfg;c.auto=Math.max(0,+$('#sAuto').value||0);c.bri=Math.min(100,Math.max(1,+$('#sBri').value||70));
+ c.ordP=$('#sOrdP').value.trim();c.diskP=$('#sDiskP').value.trim();c.rx=$('#sRx').value.trim();c.place=$('#sPlace').value;
+ if(c.rx){try{new RegExp(c.rx)}catch(e){toast('Помилка у шаблоні коду замовлення');return}}
+ const v=$('#ip').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+ if(v&&v!==ip){ip=v;localStorage.setItem('sr_ip',v);if(!onBoard)base='http://'+v;save();init();toast('Збережено, з\'єднуюсь з '+v);return}
+ save();toast('Налаштування збережено')};
+$('#stBtn').onclick=()=>{$$('.tab').find(b=>b.dataset.p==='set').click();$('#p-set').scrollIntoView({behavior:'smooth'})};
+/* ===== Сканер: ловимо введення будь-де на сторінці ===== */
+// Сканер Zebra працює як клавіатура: «друкує» код і натискає Enter.
+const KEYMAP=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.startsWith('Numpad')&&/\d$/.test(c)?c.slice(-1):({Minus:'-',Slash:'/',Period:'.',Space:' ',NumpadSubtract:'-'})[c]||'';
+let kb='',kbT=0;
+addEventListener('keydown',e=>{
+ const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT')){if(tg.id==='scan'&&e.key==='Enter'){e.preventDefault();handle(tg.value)}return}
+ if($('#dlg').classList.contains('show'))return;
+ if(e.key==='Enter'){if(kb.length>=2){handle(kb)}kb='';return}
+ if(e.key==='Escape'){endTask();return}
+ const ch=KEYMAP(e.code);if(!ch)return;
+ if(now()-kbT>800)kb='';kbT=now();kb+=ch;e.preventDefault()});
+function focusScan(){if(matchMedia('(pointer:fine)').matches)$('#scan').focus()}
+/* ===== Старт ===== */
+async function init(){online(false,'з\'єднання…');
+ try{const r=await fetch(base+'/json/si',{cache:'no-store'});const d=await r.json();LEDS=d.info.leds.count||0;online(true);
+  const amp=d.info.leds.maxpwr?' · обмеження струму '+(d.info.leds.maxpwr/1000).toLocaleString('uk')+' А':'';
+  $('#info').textContent=`${d.info.name||'WLED'} · ${LEDS} діодів · WLED ${d.info.ver} · ${d.info.ip||location.host}${amp}`;
+  if(LEDS!==960)toast('У WLED задано '+LEDS+' діодів, для шафи треба 960')}
+ catch(e){online(false);$('#info').textContent='Плату не знайдено за адресою '+(ip||'—')+'. Перевірте IP і що планшет у тій самій Wi-Fi мережі.'}
+ const src=await loadData();
+ $('#sub').textContent='Simplex Lab · 480 комірок'+(src?' · склад: '+src:'');
+ $('#bri').value=Math.round(D.cfg.bri*2.55);showBri();fillSet();buildRack();renderModes();renderAll();focusScan()}
+init();
+</script></body></html>
