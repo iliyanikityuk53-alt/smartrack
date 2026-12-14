@@ -20,14 +20,17 @@ model-viewer{width:100%;height:100%;--poster-color:#1a1a1d;background:radial-gra
   camera-orbit="25deg 80deg auto" interaction-prompt="none">
   <button slot="ar-button" id="go">Поставити в кімнату</button>
 </model-viewer>
+<a id="goIos" rel="ar" href="SmartRack_ios.usdz" style="display:none;position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);height:56px;line-height:56px;padding:0 28px;border-radius:28px;background:#C8A464;color:#0E0E10;font:700 17px Montserrat,-apple-system,sans-serif;box-shadow:0 8px 30px #0008;white-space:nowrap;text-decoration:none;z-index:3"><img alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10' fill='none' stroke='%230E0E10' stroke-width='2'/%3E%3C/svg%3E">Поставити в кімнату</a>
 <div class="info" id="info">Модель завантажується… Розмір справжній: 1,81 × 2,48 м, глибина 19 см. Після натискання наведіть камеру на підлогу й повільно поводіть телефоном.</div>
 <script>
 const mv=document.getElementById('mv'), info=document.getElementById('info');
+const _a=document.createElement('a'), qlook=!!(_a.relList&&_a.relList.supports&&_a.relList.supports('ar'));
+if(qlook){document.getElementById('goIos').style.display='block'; document.getElementById('go').style.display='none';}
 const ua=navigator.userAgent, inApp=/FBAN|FBAV|Instagram|Telegram|Line\/|WhatsApp|Viber/i.test(ua);
 function bad(t){info.className='info bad'; info.innerHTML=t;}
 mv.addEventListener('load',()=>{
   if(inApp) bad('Ви відкрили сторінку всередині месенджера — там AR не працює. Натисніть «⋯» → <b>Відкрити в браузері</b> (iPhone: Safari, Android: Chrome).');
-  else if(!mv.canActivateAR) bad('На цьому пристрої AR недоступний. Потрібно: <b>iPhone/iPad — Safari</b> (iOS 13+); <b>Android — Chrome</b> і встановлений застосунок «Google Play Services for AR». На комп\'ютері AR не буває — тут можна лише крутити модель.');
+  else if(!mv.canActivateAR&&!qlook) bad('На цьому пристрої AR недоступний. Потрібно: <b>iPhone/iPad — Safari</b> (iOS 13+); <b>Android — Chrome</b> і встановлений застосунок «Google Play Services for AR». На комп\'ютері AR не буває — тут можна лише крутити модель.');
   else info.innerHTML='Натисніть <b>«Поставити в кімнату»</b>, наведіть камеру на підлогу і повільно поводіть телефоном. Шафа стане в натуральну величину — її можна посунути пальцем.';
 });
 mv.addEventListener('error',()=>bad('Модель не завантажилась. Оновіть сторінку або перевірте інтернет.'));
