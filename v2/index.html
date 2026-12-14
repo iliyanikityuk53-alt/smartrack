@@ -175,9 +175,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0B0B0D;font:15px/1.4 
 <div id="ar"><div class="sheet"><h3>SmartRack у вашій кімнаті <button class="x">✕</button></h3>
 <div class="sub">Шафа в натуральну величину (1812 × 2482 мм) через камеру телефона. Наведіть камеру на підлогу, поставте шафу і обійдіть її.</div>
 <a id="arIos" class="arb" rel="ar" href="SmartRack.usdz"><img alt="AR" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10' fill='none' stroke='%230E0E10' stroke-width='2'/%3E%3C/svg%3E" width="20" height="20" style="vertical-align:-4px;margin-right:8px">iPhone / iPad — відкрити в AR</a>
-<a id="arAnd" class="arb" href="#">Android — відкрити в AR</a>
-<div id="arDesk" class="sub" style="display:none">Відкрийте цю сторінку на телефоні (QR на аркуші A4), а потім натисніть AR.</div>
-<div class="sub">Модель для AR спрощена: без шурупів і проводки, кілька комірок світяться.</div></div></div>
+<a id="arAnd" class="arb" href="ar.html">Android — відкрити в AR</a>
+<a class="arb" href="ar.html" style="background:#2a2b30;color:#F4F0E8">Сторінка AR з підказками (будь-який телефон)</a>
+<div id="arDesk" class="sub" style="display:none">AR працює лише на телефоні або планшеті: відкрийте цю сторінку там (QR на аркуші A4). У Telegram чи Instagram спершу «Відкрити в браузері».</div>
+<div class="sub">AR-модель: каркас, полиці, тримачі з перегородками, дифузори, диски в комірках, кілька комірок світяться. Без шурупів і проводки. iPhone — лише Safari; Android — Chrome і «Google Play Services for AR».</div></div></div>
 <div id="parts"><div class="sheet">
 <h3>Деталі й кріплення <button class="x">✕</button></h3>
 <div class="sub">З довідника SmartRack, розділ 10.3. На всю шафу (3 модулі).</div>
@@ -5929,7 +5930,7 @@ $('#arBtn').onclick=()=>$('#ar').classList.add('open');
 $('#ar').onclick=e=>{if(e.target.id==='ar'||e.target.classList.contains('x'))$('#ar').classList.remove('open');};
 {const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), andr=/Android/.test(ua);
  const glb=new URL('SmartRack.glb',location.href).href;
- $('#arAnd').href='intent://arvr.google.com/scene-viewer/1.2?file='+encodeURIComponent(glb)+'&mode=ar_preferred&title=SmartRack#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(location.href)+';end;';
+ /* Android: через сторінку ar.html (model-viewer сам відкриває Scene Viewer або WebXR) */
  $('#arIos').style.display=andr?'none':''; $('#arAnd').style.display=ios?'none':''; if(!ios&&!andr)$('#arDesk').style.display='';}
 $('#partsBtn').onclick=()=>$('#parts').classList.add('open');
 $('#schBtn').onclick=()=>$('#sch').classList.add('open');
