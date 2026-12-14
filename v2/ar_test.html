@@ -1,0 +1,25 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartRack · перевірка AR</title>
+<style>body{margin:0;padding:18px;background:#0E0E10;color:#F4F0E8;font:16px/1.45 -apple-system,Inter,sans-serif}
+h1{font:700 20px Montserrat,-apple-system,sans-serif;margin:0 0 6px}h1 em{font-style:normal;color:#C8A464}
+p{color:#bdb9b0;font-size:14px}
+a.t{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;background:#1d1e22;border:1px solid #ffffff1f;color:#F4F0E8;text-decoration:none}
+a.t img{width:64px;height:64px;border-radius:12px;background:#C8A464;flex:0 0 64px}
+a.t b{display:block;font-size:16px}a.t span{font-size:13px;color:#9b9a95}
+pre{white-space:pre-wrap;font-size:12px;background:#1d1e22;border-radius:12px;padding:10px;color:#cfcac0}
+</style></head><body>
+<h1>Перевірка <em>AR</em></h1>
+<p>Натисніть по черзі кожну кнопку. Після кожної напишіть: «1 — так / ні», «2 — так / ні», «3 — так / ні». Також зробіть скріншот нижнього сірого блоку.</p>
+<a class="t" rel="ar" href="test_kub.usdz"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' fill='%230E0E10'/%3E%3C/svg%3E"><div><b>1. Тестовий кубик</b><span>золотий куб 50 см — перевіряє, чи AR взагалі працює</span></div></a>
+<a class="t" rel="ar" href="SmartRack_ios.usdz"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h12v18H6z M6 9h12 M6 15h12' fill='none' stroke='%230E0E10' stroke-width='2'/%3E%3C/svg%3E"><div><b>2. Шафа — новий файл</b><span>перепакований для iPhone (2 МБ)</span></div></a>
+<a class="t" rel="ar" href="SmartRack.usdz"><img alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3h12v18H6z' fill='none' stroke='%230E0E10' stroke-width='2'/%3E%3C/svg%3E"><div><b>3. Шафа — попередній файл</b><span>той, що був на сторінці AR (7 МБ)</span></div></a>
+<pre id="d"></pre>
+<script>
+const a=document.createElement('a');
+document.getElementById('d').textContent=[
+ 'AR (rel=ar): '+(a.relList&&a.relList.supports&&a.relList.supports('ar')?'ТАК':'НІ'),
+ 'Браузер: '+navigator.userAgent,
+ 'Екран: '+screen.width+'×'+screen.height
+].join('\n');
+</script>
+</body></html>
